@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 52" fill="none" role="img" aria-label="NINI">
+  <defs>
+    <clipPath id="nini-badge-clip">
+      <rect width="180" height="52" rx="12"/>
+    </clipPath>
+  </defs>
+  <g clip-path="url(#nini-badge-clip)">
+    <rect width="180" height="52" fill="#DA291C"/>
+    <rect x="0" y="45" width="180" height="7" fill="#006DCA"/>
+    <text x="90" y="34" text-anchor="middle" fill="#FFFFFF" font-family="'Inter', 'Segoe UI', Arial, sans-serif" font-size="30" font-weight="900" letter-spacing="4">NINI</text>
+  </g>
+</svg>

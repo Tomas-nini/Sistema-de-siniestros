@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#DA291C" />
+  <meta name="robots" content="noindex" />
+  <title>NINI · Cargar siniestro</title>
+  <link rel="preconnect" href="https://script.google.com" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" href="icon-192.png" />
+  <link rel="apple-touch-icon" href="apple-touch-icon.png" />
+  <link rel="stylesheet" href="styles.css?v=1" />
+</head>
+<body>
+  <header>
+    <img src="logo-nini.svg" alt="NINI" width="83" height="24" />
+    <span id="quien"></span>
+  </header>
+  <div id="avance" hidden><i></i><i></i><i></i><i></i></div>
+
+  <main>
+    <p id="retomada" class="aviso" hidden>Seguís con la carga que habías empezado. <button type="button" id="reiniciar" class="enlace">Empezar de nuevo</button></p>
+
+    <form id="p0" hidden novalidate>
+      <h1>Cargar un siniestro</h1>
+      <label>Tu DNI
+        <input id="dni" inputmode="numeric" autocomplete="off" maxlength="10" placeholder="Sin puntos" />
+      </label>
+      <label>Patente del camión
+        <input id="patente" class="patente" autocapitalize="characters" autocomplete="off" autocorrect="off" spellcheck="false" maxlength="9" placeholder="AH980HK" />
+      </label>
+      <div id="sinPadron" hidden>
+        <label>Tu apellido <input id="apellido" autocomplete="family-name" autocapitalize="words" maxlength="60" /></label>
+        <label>Tu nombre <input id="nombre" autocomplete="given-name" autocapitalize="words" maxlength="60" /></label>
+      </div>
+      <p class="error" role="alert"></p>
+      <button class="principal">Empezar</button>
+    </form>
+
+    <form id="p1" hidden novalidate>
+      <h1>¿Cuándo y dónde fue?</h1>
+      <div class="opciones">
+        <label><input type="radio" name="cuando" value="recien" /><span>Recién</span></label>
+        <label><input type="radio" name="cuando" value="antes" /><span>Hace un rato u otro día</span></label>
+      </div>
+      <div id="fechaHora" class="dos" hidden>
+        <label>Fecha <input id="fecha" type="date" /></label>
+        <label>Hora <input id="hora" type="time" /></label>
+      </div>
+      <label>Calle y altura, o ruta y km
+        <input id="calle" autocomplete="off" autocapitalize="words" maxlength="150" placeholder="Av. Mitre 1200" />
+      </label>
+      <label>Localidad
+        <input id="localidad" autocomplete="off" autocapitalize="words" maxlength="100" placeholder="Avellaneda" />
+      </label>
+      <p class="error" role="alert"></p>
+      <button class="principal">Siguiente</button>
+      <button type="button" class="enlace" data-volver>Volver</button>
+    </form>
+
+    <form id="p2" hidden novalidate>
+      <h1>Datos del otro conductor</h1>
+      <label class="tilde"><input id="sinTercero" type="checkbox" /> No hubo otro vehículo</label>
+      <div id="tercero">
+        <label>Teléfono del otro conductor
+          <input id="telefono" type="tel" inputmode="tel" autocomplete="off" maxlength="25" placeholder="11 2345 6789" />
+        </label>
+        <h2>Su registro de conducir</h2>
+        <div class="dos">
+          <button type="button" class="foto" data-foto="2RD.jpg" data-texto="Frente"></button>
+          <button type="button" class="foto" data-foto="2RT.jpg" data-texto="Dorso"></button>
+        </div>
+        <h2>La cédula de su vehículo</h2>
+        <div class="dos">
+          <button type="button" class="foto" data-foto="2CD.jpg" data-texto="Frente"></button>
+          <button type="button" class="foto" data-foto="2CT.jpg" data-texto="Dorso"></button>
+        </div>
+      </div>
+      <p class="error" role="alert"></p>
+      <button class="principal">Siguiente</button>
+      <button type="button" class="enlace" data-volver>Volver</button>
+    </form>
+
+    <form id="p3" hidden novalidate>
+      <h1>Fotos del choque</h1>
+      <p class="ayuda">Los golpes de los dos vehículos, las patentes y la calle.</p>
+      <div id="choque" class="grilla"></div>
+      <p class="error" role="alert"></p>
+      <button class="principal">Siguiente</button>
+      <button type="button" class="enlace" data-volver>Volver</button>
+    </form>
+
+    <form id="p4" hidden novalidate>
+      <h1>¿Qué pasó?</h1>
+      <label>Contalo con tus palabras
+        <textarea id="relato" rows="6" maxlength="3000" placeholder="Estaba estacionado descargando y otro auto me chocó la plataforma al salir."></textarea>
+      </label>
+      <p class="ayuda">Podés dictarlo con el micrófono del teclado.</p>
+      <h2>Revisá antes de enviar</h2>
+      <div id="resumen"></div>
+      <p class="error" role="alert"></p>
+      <p id="subida" class="ayuda" aria-live="polite"></p>
+      <button class="principal rojo">Enviar siniestro</button>
+      <button type="button" class="enlace" data-volver>Volver</button>
+    </form>
+
+    <section id="p5" hidden>
+      <div class="listo" aria-hidden="true">✓</div>
+      <h1>Siniestro enviado</h1>
+      <p class="ayuda">Se guardó el siniestro de <strong id="carpeta"></strong>.</p>
+      <a id="whatsapp" class="principal verde" target="_blank" rel="noopener"></a>
+      <p class="ayuda">Se abre el chat. Para llamar, tocá el teléfono de arriba.</p>
+      <a id="llamar" class="secundario"></a>
+      <button type="button" id="otro" class="enlace">Cargar otro siniestro</button>
+    </section>
+  </main>
+
+  <dialog id="hoja">
+    <h2 id="hojaTitulo"></h2>
+    <button type="button" class="principal" data-origen="camara">Sacar foto</button>
+    <button type="button" class="secundario" data-origen="galeria">Elegir de la galería</button>
+    <button type="button" class="enlace" data-cerrar>Cancelar</button>
+  </dialog>
+
+  <dialog id="falta">
+    <h2>Todavía falta</h2>
+    <ul id="faltaLista"></ul>
+    <button type="button" class="principal" data-cerrar>Cargar lo que falta</button>
+    <button type="button" class="secundario" id="seguirIgual">No lo pude conseguir, seguir</button>
+  </dialog>
+
+  <input type="file" id="camara" accept="image/*" capture="environment" hidden />
+  <input type="file" id="galeria" accept="image/*" hidden />
+
+  <script src="config.js?v=1" defer></script>
+  <script src="app.js?v=1" defer></script>
+</body>
+</html>
