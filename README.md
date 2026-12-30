@@ -11,7 +11,7 @@ El conductor abre un link en el celular, carga los datos y fotos de un choque, y
 ## Recorrido del conductor
 1. DNI y patente. Se controlan en la planilla Maestro; la página solo recibe el nombre de pila y la inicial. Si el DNI no figura, escribe apellido y nombre y sigue igual.
 2. Cuándo y dónde: fecha, hora, calle y localidad.
-3. El otro conductor: teléfono, registro y cédula. Todo es obligatorio, salvo que marque que no hubo otro vehículo.
+3. El otro conductor: teléfono, registro, cédula y póliza. Todo es obligatorio, salvo que marque que no hubo otro vehículo.
 4. Fotos del choque, de 1 a 12.
 5. Relato, repaso y envío. Al final puede llamar a Tomas V.
 
@@ -19,7 +19,7 @@ Las fotos se suben mientras el conductor sigue completando. Si se corta la seña
 
 ## Qué queda en Drive
 Una carpeta `PATENTE DD.MM.YY Apellido`, por ejemplo `AH980HK 21.12.26 Perez`, con:
-- `2RD.jpg`, `2RT.jpg`: registro del tercero, frente y dorso. `2CD.jpg`, `2CT.jpg`: cédula.
+- `2RD.jpg`, `2RT.jpg`: registro del tercero, frente y dorso. `2CD.jpg`, `2CT.jpg`: cédula. `2PZ.jpg`: póliza.
 - `Siniestro 01.jpg` en adelante.
 - `Datos del siniestro.txt`: para leer.
 - `Datos del siniestro.json`: lo lee el panel. No cambiar los nombres de sus campos sin avisar allá.

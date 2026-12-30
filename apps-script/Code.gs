@@ -27,7 +27,15 @@ const CONFIG = {
 };
 
 const PATENTE_REGEX = /^([A-Z]{2}\d{3}[A-Z]{2}|[A-Z]{3}\d{3})$/;
-const FOTO_REGEX = /^(2RD|2RT|2CD|2CT|Siniestro \d{2})\.jpg$/;
+const FOTO_REGEX = /^(2RD|2RT|2CD|2CT|2PZ|Siniestro \d{2})\.jpg$/;
+// Obligatorias cuando hubo otro vehículo
+const FOTOS_TERCERO = {
+  '2RD.jpg': 'frente del registro',
+  '2RT.jpg': 'dorso del registro',
+  '2CD.jpg': 'frente de la cédula',
+  '2CT.jpg': 'dorso de la cédula',
+  '2PZ.jpg': 'póliza del tercero',
+};
 const MAX_DNI_ERRADOS = 30; // cada 10 minutos, entre todos
 const ARCHIVO_TXT = 'Datos del siniestro.txt';
 const ARCHIVO_JSON = 'Datos del siniestro.json';
@@ -49,7 +57,7 @@ function doGet() {
   } catch (err) {
     console.error('No se pudo leer el Maestro: ' + err.message);
   }
-  return json_({ ok: true, servicio: 'Siniestros NINI', version: 2 });
+  return json_({ ok: true, servicio: 'Siniestros NINI', version: 3 });
 }
 
 function doPost(e) {
@@ -166,7 +174,20 @@ function datosDelSiniestro_(p) {
   const fotos = (Array.isArray(p.fotos) ? p.fotos : []).filter(function (n) {
     return FOTO_REGEX.test(n);
   });
-  if (!fotos.length) throw new Error('Falta al menos una foto.');
+  if (!fotos.some(function (n) { return n.indexOf('Siniestro') === 0; })) {
+    throw new Error('Falta al menos una foto del choque.');
+  }
+  const huboTercero = p.huboTercero !== false;
+  const telefono = String(p.telefonoTercero || '').replace(/[^\d+ ()-]/g, '').trim().slice(0, 30);
+  if (huboTercero) {
+    const faltan = Object.keys(FOTOS_TERCERO).filter(function (n) { return fotos.indexOf(n) < 0; })
+      .map(function (n) { return FOTOS_TERCERO[n]; });
+    if (telefono.replace(/\D/g, '').length < 8) faltan.unshift('teléfono');
+    // Le puede pasar a quien tenía abierta la versión anterior de la página
+    if (faltan.length) {
+      throw new Error('Falta del otro conductor: ' + faltan.join(', ') + '. Si no ves dónde cargarlo, cerrá la página y volvé a abrirla: no perdés nada.');
+    }
+  }
 
   // El panel lee estas claves: si se renombra una, hay que avisarle a ese módulo
   return {
@@ -182,8 +203,8 @@ function datosDelSiniestro_(p) {
     conductorEnPadron: Boolean(r.conductor),
     calle: calle,
     localidad: localidad,
-    huboTercero: p.huboTercero !== false,
-    telefonoTercero: String(p.telefonoTercero || '').replace(/[^\d+ ()-]/g, '').trim().slice(0, 30),
+    huboTercero: huboTercero,
+    telefonoTercero: huboTercero ? telefono : '',
     faltantes: (Array.isArray(p.faltantes) ? p.faltantes : []).slice(0, 10).map(function (f) {
       return texto_(f, 60);
     }),

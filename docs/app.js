@@ -9,6 +9,7 @@
     '2RT.jpg': 'Dorso del registro',
     '2CD.jpg': 'Frente de la cédula',
     '2CT.jpg': 'Dorso de la cédula',
+    '2PZ.jpg': 'Póliza del tercero',
   };
   const CAMARA = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h4l2-3h6l2 3h4v13H3z"/><circle cx="12" cy="13" r="4"/></svg>';
   const VENCE = 48 * 3600 * 1000; // una carga sin terminar se puede retomar por 48 h

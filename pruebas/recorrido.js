@@ -61,11 +61,11 @@ const CAPTURAS = process.env.CAPTURAS; // carpeta opcional para guardar pantalla
   await p.waitForSelector('#falta[open]');
   await captura('2-falta');
   // Sin todos los datos no se puede seguir
-  assert.deepEqual(await p.locator('#faltaLista li').allTextContents(), ['Frente de la cédula', 'Dorso de la cédula']);
+  assert.deepEqual(await p.locator('#faltaLista li').allTextContents(), ['Frente de la cédula', 'Dorso de la cédula', 'Póliza del tercero']);
   assert.equal(await p.locator('#falta button').count(), 1);
   await boton('Cargar lo que falta');
   assert(await p.locator('#p2').isVisible());
-  for (const n of ['2CD', '2CT']) {
+  for (const n of ['2CD', '2CT', '2PZ']) {
     await cargar(p.locator(`[data-foto="${n}.jpg"]`));
     await p.waitForSelector(`[data-foto="${n}.jpg"].lista`);
   }
@@ -90,7 +90,7 @@ const CAPTURAS = process.env.CAPTURAS; // carpeta opcional para guardar pantalla
   assert.equal(await p.locator('.quitar').count(), 2);
   assert(await p.locator('#retomada').isVisible());
   await p.goBack(); await p.waitForSelector('#p2:visible');
-  assert.equal(await p.locator('.foto.lista[data-foto]').count(), 4);
+  assert.equal(await p.locator('.foto.lista[data-foto]').count(), 5);
   await boton('Siguiente');
   await boton('Siguiente');
 
@@ -113,7 +113,7 @@ const CAPTURAS = process.env.CAPTURAS; // carpeta opcional para guardar pantalla
   assert.equal(gas.enviadas().length, 1);
   const c = gas.enviadas()[0];
   assert.match(c.nombre, /^AH980HK \d\d\.\d\d\.\d\d Prueba Demo$/);
-  assert.deepEqual(c.vivos().map((a) => a.nombre).sort(), ['2CD.jpg', '2CT.jpg', '2RD.jpg', '2RT.jpg', 'Datos del siniestro.json', 'Datos del siniestro.txt', 'Siniestro 01.jpg', 'Siniestro 03.jpg']);
+  assert.deepEqual(c.vivos().map((a) => a.nombre).sort(), ['2CD.jpg', '2CT.jpg', '2PZ.jpg', '2RD.jpg', '2RT.jpg', 'Datos del siniestro.json', 'Datos del siniestro.txt', 'Siniestro 01.jpg', 'Siniestro 03.jpg']);
   const txt = c.vivos().find((a) => /txt/.test(a.nombre)).contenido;
   const json = JSON.parse(c.vivos().find((a) => /json/.test(a.nombre)).contenido);
   assert.equal(json.telefonoTercero, '11 2345 6789');
@@ -151,6 +151,11 @@ const CAPTURAS = process.env.CAPTURAS; // carpeta opcional para guardar pantalla
   for (let i = 0; i < 30; i += 1) api({ ...bien, dni: String(20000000 + i) });
   assert.equal(api(bien).enPadron, false);
   assert(!/Prueba/.test(gas.ctx.doGet()));
+
+  // El servidor tampoco acepta una carga incompleta
+  const incompleta = { ...bien, accion: 'enviar', apellido: 'X', fecha: '2026-01-05', hora: '10:00', calle: 'A', localidad: 'B', relato: 'C', telefonoTercero: '1123456789', fotos: ['2RD.jpg', '2RT.jpg', '2CD.jpg', '2CT.jpg', 'Siniestro 01.jpg'] };
+  assert.match(api(incompleta).error, /Falta del otro conductor: póliza del tercero/);
+  assert.match(api({ ...incompleta, fotos: ['2RD.jpg'] }).error, /foto del choque/);
 
   assert.deepEqual(errores, []);
   console.log(txt); console.log(`\nTodo bien. Foto de ${Math.round(foto.length / 1024)} KB -> ${kb} KB`);
