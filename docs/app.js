@@ -377,7 +377,7 @@
   function faltantes() {
     if (carga.sinTercero) return [];
     const lista = Object.keys(DOCUMENTOS).filter((n) => !fotos.has(n)).map((n) => DOCUMENTOS[n]);
-    if (carga.telefono.replace(/\D/g, '').length < 6) lista.unshift('Teléfono');
+    if (carga.telefono.replace(/\D/g, '').length < 8) lista.unshift('Teléfono completo');
     return lista;
   }
 
@@ -412,6 +412,8 @@
 
   async function enviar(form) {
     if (carga.relato.trim().length < 15) return fallar(form, 'Contá un poco más de lo que pasó.', 'relato');
+    const faltan = faltantes();
+    if (faltan.length) return fallar(form, `Falta del otro conductor: ${faltan.join(', ').toLowerCase()}. Tocá Cambiar para completarlo.`);
     if (!fotosChoque().length) return fallar(form, 'Falta al menos una foto del choque.');
     const boton = form.querySelector('.principal');
     ocupado(boton, true, 'Enviando…');
@@ -528,7 +530,6 @@
   $('galeria').addEventListener('change', recibirFotos);
 
   document.querySelectorAll('[data-cerrar]').forEach((b) => b.addEventListener('click', () => b.closest('dialog').close()));
-  $('seguirIgual').addEventListener('click', () => { $('falta').close(); ir(3); });
   $('reiniciar').addEventListener('click', empezarDeNuevo);
   $('otro').addEventListener('click', empezarDeNuevo);
 

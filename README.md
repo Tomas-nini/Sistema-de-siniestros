@@ -11,7 +11,7 @@ El conductor abre un link en el celular, carga los datos y fotos de un choque, y
 ## Recorrido del conductor
 1. DNI y patente. Se controlan en la planilla Maestro; la página solo recibe el nombre de pila y la inicial. Si el DNI no figura, escribe apellido y nombre y sigue igual.
 2. Cuándo y dónde: fecha, hora, calle y localidad.
-3. El otro conductor: teléfono, registro y cédula. Puede seguir si no consiguió algo.
+3. El otro conductor: teléfono, registro y cédula. Todo es obligatorio, salvo que marque que no hubo otro vehículo.
 4. Fotos del choque, de 1 a 12.
 5. Relato, repaso y envío. Al final puede llamar a Tomas V.
 

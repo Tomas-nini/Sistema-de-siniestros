@@ -60,7 +60,22 @@ const CAPTURAS = process.env.CAPTURAS; // carpeta opcional para guardar pantalla
   await boton('Siguiente');
   await p.waitForSelector('#falta[open]');
   await captura('2-falta');
-  await boton('No lo pude conseguir, seguir');
+  // Sin todos los datos no se puede seguir
+  assert.deepEqual(await p.locator('#faltaLista li').allTextContents(), ['Frente de la cédula', 'Dorso de la cédula']);
+  assert.equal(await p.locator('#falta button').count(), 1);
+  await boton('Cargar lo que falta');
+  assert(await p.locator('#p2').isVisible());
+  for (const n of ['2CD', '2CT']) {
+    await cargar(p.locator(`[data-foto="${n}.jpg"]`));
+    await p.waitForSelector(`[data-foto="${n}.jpg"].lista`);
+  }
+  await p.fill('#telefono', '11 23'); await boton('Siguiente');
+  assert.deepEqual(await p.locator('#faltaLista li').allTextContents(), ['Teléfono completo']);
+  await boton('Cargar lo que falta');
+  await p.fill('#telefono', '11 2345 6789');
+  await boton('Siguiente');
+  await p.waitForSelector('#p3:visible');
+  await boton('Siguiente'); assert.match(await error(), /al menos una foto/);
 
   // Fotos del choque: tres, se quita una
   await cargar(p.locator('#agregar'), [archivo, archivo, archivo]);
@@ -75,9 +90,17 @@ const CAPTURAS = process.env.CAPTURAS; // carpeta opcional para guardar pantalla
   assert.equal(await p.locator('.quitar').count(), 2);
   assert(await p.locator('#retomada').isVisible());
   await p.goBack(); await p.waitForSelector('#p2:visible');
-  assert.equal(await p.locator('.foto.lista[data-foto]').count(), 2);
-  await boton('Siguiente'); await boton('No lo pude conseguir, seguir');
+  assert.equal(await p.locator('.foto.lista[data-foto]').count(), 4);
   await boton('Siguiente');
+  await boton('Siguiente');
+
+  // Si al final borra un dato y vuelve con "adelante", tampoco se envía
+  await p.fill('#relato', 'Estaba descargando y me chocaron.');
+  await p.locator('#resumen button').nth(1).click();
+  await p.fill('#telefono', ''); await p.goBack(); await p.waitForSelector('#p4:visible');
+  await boton('Enviar siniestro'); assert.match(await error(), /Falta del otro conductor: teléfono/);
+  await p.locator('#resumen button').nth(1).click();
+  await p.fill('#telefono', '11 2345 6789'); await p.goBack(); await p.waitForSelector('#p4:visible');
 
   // Envío: la respuesta se pierde y el reintento no duplica
   await p.fill('#relato', '=Estaba descargando y me chocaron <b>la plataforma</b> al salir.');
@@ -90,7 +113,7 @@ const CAPTURAS = process.env.CAPTURAS; // carpeta opcional para guardar pantalla
   assert.equal(gas.enviadas().length, 1);
   const c = gas.enviadas()[0];
   assert.match(c.nombre, /^AH980HK \d\d\.\d\d\.\d\d Prueba Demo$/);
-  assert.deepEqual(c.vivos().map((a) => a.nombre).sort(), ['2RD.jpg', '2RT.jpg', 'Datos del siniestro.json', 'Datos del siniestro.txt', 'Siniestro 01.jpg', 'Siniestro 03.jpg']);
+  assert.deepEqual(c.vivos().map((a) => a.nombre).sort(), ['2CD.jpg', '2CT.jpg', '2RD.jpg', '2RT.jpg', 'Datos del siniestro.json', 'Datos del siniestro.txt', 'Siniestro 01.jpg', 'Siniestro 03.jpg']);
   const txt = c.vivos().find((a) => /txt/.test(a.nombre)).contenido;
   const json = JSON.parse(c.vivos().find((a) => /json/.test(a.nombre)).contenido);
   assert.equal(json.telefonoTercero, '11 2345 6789');
